@@ -106,9 +106,38 @@ export default function Checkout() {
       });
     },
     onError: (error: Error) => {
-      const message = error.message.includes("فارغة") 
-        ? "السلة فارغة. يرجى إضافة أصناف قبل إتمام الطلب"
-        : "حدث خطأ. يرجى المحاولة مرة أخرى";
+      let message = "حدث خطأ. يرجى المحاولة مرة أخرى";
+      let shouldRedirect = false;
+      
+      // Try to parse error response from backend
+      try {
+        const errorMatch = error.message.match(/\d+:\s*(.+)/);
+        if (errorMatch) {
+          const errorBody = JSON.parse(errorMatch[1]);
+          if (errorBody.error) {
+            const backendError = errorBody.error;
+            
+            if (backendError.includes("not found")) {
+              message = "بعض الأصناف غير متوفرة. سيتم تحديث سلة التسوق.";
+              shouldRedirect = true;
+            } else if (backendError.includes("Invalid quantity")) {
+              message = "كمية غير صحيحة. يرجى تحديث سلة التسوق.";
+              shouldRedirect = true;
+            } else if (backendError.includes("يجب أن يحتوي")) {
+              message = "السلة فارغة. يرجى إضافة أصناف قبل إتمام الطلب";
+              shouldRedirect = true;
+            } else {
+              message = backendError;
+            }
+          }
+        }
+      } catch {
+        // Fallback for non-JSON errors
+        if (error.message.includes("فارغة")) {
+          message = "السلة فارغة. يرجى إضافة أصناف قبل إتمام الطلب";
+          shouldRedirect = true;
+        }
+      }
       
       toast({
         title: "تعذر إتمام الطلب",
@@ -116,9 +145,9 @@ export default function Checkout() {
         variant: "destructive",
       });
       
-      // Redirect to cart if it's empty
-      if (error.message.includes("فارغة")) {
-        setTimeout(() => setLocation("/cart"), 1500);
+      // Redirect to cart if needed
+      if (shouldRedirect) {
+        setTimeout(() => setLocation("/cart"), 2000);
       }
     },
   });

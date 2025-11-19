@@ -34,22 +34,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertOrderSchema.parse(req.body);
       
-      // Verify prices and calculate total using server-side menu data
+      // Verify prices and build sanitized items using server-side menu data
       let calculatedSubtotal = 0;
+      const sanitizedItems = [];
+      
       for (const orderItem of validatedData.items) {
         const menuItem = await storage.getMenuItem(orderItem.id);
         if (!menuItem) {
           return res.status(400).json({ 
             error: `Menu item ${orderItem.id} not found`
-          });
-        }
-        
-        // Verify client-provided price matches server menu price
-        const serverPrice = parseFloat(menuItem.price);
-        const clientPrice = parseFloat(orderItem.price);
-        if (Math.abs(serverPrice - clientPrice) > 0.01) {
-          return res.status(400).json({ 
-            error: "Price mismatch detected. Please refresh and try again."
           });
         }
         
@@ -60,20 +53,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
         
+        // Use server-side price (ignore client-provided price)
+        const serverPrice = parseFloat(menuItem.price);
         calculatedSubtotal += serverPrice * orderItem.quantity;
+        
+        // Build sanitized item with server data
+        sanitizedItems.push({
+          id: menuItem.id,
+          name: menuItem.name,
+          nameAr: menuItem.nameAr,
+          price: menuItem.price,
+          quantity: orderItem.quantity,
+        });
       }
       
       const deliveryFee = 15;
       const calculatedTotal = calculatedSubtotal + deliveryFee;
-      const providedTotal = parseFloat(validatedData.total);
       
-      if (Math.abs(calculatedTotal - providedTotal) > 0.01) {
-        return res.status(400).json({ 
-          error: "Total amount does not match. Please refresh and try again."
-        });
-      }
+      // Create sanitized order with server-derived data
+      const sanitizedOrder = {
+        customerName: validatedData.customerName,
+        customerPhone: validatedData.customerPhone,
+        deliveryAddress: validatedData.deliveryAddress,
+        items: sanitizedItems,
+        total: calculatedTotal.toFixed(2),
+      };
       
-      const order = await storage.createOrder(validatedData);
+      const order = await storage.createOrder(sanitizedOrder);
       res.status(201).json(order);
     } catch (error) {
       if (error instanceof z.ZodError) {
