@@ -41,7 +41,7 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
     nameAr: z.string(),
     price: z.string(),
     quantity: z.number().min(1),
-  })),
+  })).min(1, "يجب أن يحتوي الطلب على صنف واحد على الأقل"),
 });
 
 export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;

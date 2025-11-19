@@ -48,9 +48,15 @@ export default function Checkout() {
   useEffect(() => {
     const savedCart = localStorage.getItem("cart");
     if (savedCart) {
-      setCart(JSON.parse(savedCart));
+      const parsedCart = JSON.parse(savedCart);
+      setCart(parsedCart);
+      if (parsedCart.length === 0) {
+        setLocation("/");
+      }
+    } else {
+      setLocation("/");
     }
-  }, []);
+  }, [setLocation]);
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -64,20 +70,32 @@ export default function Checkout() {
 
   const createOrderMutation = useMutation({
     mutationFn: async (data: CheckoutFormData) => {
-      const subtotal = cart.reduce(
-        (sum, item) => sum + parseFloat(item.price) * item.quantity,
+      // Re-read cart from localStorage to ensure it's still valid
+      const savedCart = localStorage.getItem("cart");
+      if (!savedCart) {
+        throw new Error("السلة فارغة");
+      }
+      
+      const currentCart = JSON.parse(savedCart);
+      if (currentCart.length === 0) {
+        throw new Error("السلة فارغة");
+      }
+
+      const subtotal = currentCart.reduce(
+        (sum: number, item: CartItem) => sum + parseFloat(item.price) * item.quantity,
         0
       );
       const deliveryFee = 15;
       const total = subtotal + deliveryFee;
 
-      return apiRequest("POST", "/api/orders", {
+      const response = await apiRequest("POST", "/api/orders", {
         customerName: data.customerName,
         customerPhone: data.customerPhone,
         deliveryAddress: data.deliveryAddress,
-        items: cart,
+        items: currentCart,
         total: total.toFixed(2),
       });
+      return await response.json();
     },
     onSuccess: (data) => {
       localStorage.removeItem("cart");
@@ -87,23 +105,27 @@ export default function Checkout() {
         description: "سنقوم بالتواصل معك قريباً لتأكيد الطلب",
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
+      const message = error.message.includes("فارغة") 
+        ? "السلة فارغة. يرجى إضافة أصناف قبل إتمام الطلب"
+        : "حدث خطأ. يرجى المحاولة مرة أخرى";
+      
       toast({
-        title: "حدث خطأ",
-        description: "يرجى المحاولة مرة أخرى",
+        title: "تعذر إتمام الطلب",
+        description: message,
         variant: "destructive",
       });
+      
+      // Redirect to cart if it's empty
+      if (error.message.includes("فارغة")) {
+        setTimeout(() => setLocation("/cart"), 1500);
+      }
     },
   });
 
   const onSubmit = (data: CheckoutFormData) => {
     createOrderMutation.mutate(data);
   };
-
-  if (cart.length === 0) {
-    setLocation("/");
-    return null;
-  }
 
   const subtotal = cart.reduce(
     (sum, item) => sum + parseFloat(item.price) * item.quantity,

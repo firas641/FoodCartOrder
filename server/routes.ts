@@ -33,6 +33,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/orders", async (req, res) => {
     try {
       const validatedData = insertOrderSchema.parse(req.body);
+      
+      // Verify prices and calculate total using server-side menu data
+      let calculatedSubtotal = 0;
+      for (const orderItem of validatedData.items) {
+        const menuItem = await storage.getMenuItem(orderItem.id);
+        if (!menuItem) {
+          return res.status(400).json({ 
+            error: `Menu item ${orderItem.id} not found`
+          });
+        }
+        
+        // Verify client-provided price matches server menu price
+        const serverPrice = parseFloat(menuItem.price);
+        const clientPrice = parseFloat(orderItem.price);
+        if (Math.abs(serverPrice - clientPrice) > 0.01) {
+          return res.status(400).json({ 
+            error: "Price mismatch detected. Please refresh and try again."
+          });
+        }
+        
+        // Verify quantity is valid
+        if (orderItem.quantity < 1) {
+          return res.status(400).json({ 
+            error: "Invalid quantity"
+          });
+        }
+        
+        calculatedSubtotal += serverPrice * orderItem.quantity;
+      }
+      
+      const deliveryFee = 15;
+      const calculatedTotal = calculatedSubtotal + deliveryFee;
+      const providedTotal = parseFloat(validatedData.total);
+      
+      if (Math.abs(calculatedTotal - providedTotal) > 0.01) {
+        return res.status(400).json({ 
+          error: "Total amount does not match. Please refresh and try again."
+        });
+      }
+      
       const order = await storage.createOrder(validatedData);
       res.status(201).json(order);
     } catch (error) {

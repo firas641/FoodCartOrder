@@ -34,7 +34,7 @@ export class MemStorage implements IStorage {
         price: "25.00",
         category: "Main Dishes",
         categoryAr: "الأطباق الرئيسية",
-        image: "/assets/generated_images/Chicken_shawarma_menu_item_4d254347.png",
+        image: "/attached_assets/generated_images/Chicken_shawarma_menu_item_4d254347.png",
       },
       {
         name: "Beef Kabab",
@@ -44,7 +44,7 @@ export class MemStorage implements IStorage {
         price: "45.00",
         category: "Main Dishes",
         categoryAr: "الأطباق الرئيسية",
-        image: "/assets/generated_images/Beef_kabab_menu_item_a3ba7ef4.png",
+        image: "/attached_assets/generated_images/Beef_kabab_menu_item_a3ba7ef4.png",
       },
       {
         name: "Falafel Platter",
@@ -54,7 +54,7 @@ export class MemStorage implements IStorage {
         price: "20.00",
         category: "Main Dishes",
         categoryAr: "الأطباق الرئيسية",
-        image: "/assets/generated_images/Falafel_platter_menu_item_5ae74855.png",
+        image: "/attached_assets/generated_images/Falafel_platter_menu_item_5ae74855.png",
       },
       {
         name: "Hummus",
@@ -64,7 +64,7 @@ export class MemStorage implements IStorage {
         price: "15.00",
         category: "Appetizers",
         categoryAr: "المقبلات",
-        image: "/assets/generated_images/Hummus_appetizer_menu_item_9d5daa3a.png",
+        image: "/attached_assets/generated_images/Hummus_appetizer_menu_item_9d5daa3a.png",
       },
       {
         name: "Fattoush Salad",
@@ -74,7 +74,7 @@ export class MemStorage implements IStorage {
         price: "18.00",
         category: "Salads",
         categoryAr: "السلطات",
-        image: "/assets/generated_images/Fattoush_salad_menu_item_2e6027a1.png",
+        image: "/attached_assets/generated_images/Fattoush_salad_menu_item_2e6027a1.png",
       },
       {
         name: "Baklava",
@@ -84,7 +84,7 @@ export class MemStorage implements IStorage {
         price: "12.00",
         category: "Desserts",
         categoryAr: "الحلويات",
-        image: "/assets/generated_images/Baklava_dessert_menu_item_9baba934.png",
+        image: "/attached_assets/generated_images/Baklava_dessert_menu_item_9baba934.png",
       },
       {
         name: "Mint Lemonade",
@@ -94,7 +94,7 @@ export class MemStorage implements IStorage {
         price: "8.00",
         category: "Beverages",
         categoryAr: "المشروبات",
-        image: "/assets/generated_images/Mint_lemonade_beverage_5797e244.png",
+        image: "/attached_assets/generated_images/Mint_lemonade_beverage_5797e244.png",
       },
       {
         name: "Mixed Grill",
@@ -104,7 +104,7 @@ export class MemStorage implements IStorage {
         price: "55.00",
         category: "Main Dishes",
         categoryAr: "الأطباق الرئيسية",
-        image: "/assets/generated_images/Mixed_grill_platter_d27a1cad.png",
+        image: "/attached_assets/generated_images/Mixed_grill_platter_d27a1cad.png",
       },
     ];
 
